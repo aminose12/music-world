@@ -1,43 +1,99 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Music World</title>
-  <style>
-    body {
-      background: #121212;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 25px;
-    }
-    h1 { color: #1ed760; }
-    .player {
-      background: #242424;
-      padding: 25px;
-      border-radius: 20px;
-      margin-top: 30px;
-    }
-    .cover {
-      font-size: 80px;
-      padding: 30px;
-    }
-    audio { width: 100%; }
-  </style>
-</head>
-<body>
-  <h1>🎵 Music World</h1>
-  <p>Welcome to your music world</p>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music World</title>
 
-  <div class="player">
-    <div class="cover">💿</div>
-    <h2>Danse song with rhythm</h2>
-    <p>Unknown Artist</p>
-    <audio controls>
-      <source src="https://vwopuqarsojnsnpcvvyb.supabase.co/storage/v1/object/public/music/Danse%20song%20with%20rythm.mp3" type="audio/mpeg">
-    </audio>
-  </div>
+<style>
+body {
+  background: #121212;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #1ed760; }
+#tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+.player {
+  background: #242424;
+  padding: 20px;
+  border-radius: 20px;
+}
+.cover {
+  width: 100%;
+  max-width: 250px;
+  border-radius: 15px;
+}
+audio { width: 100%; }
+</style>
+</head>
+
+<body>
+<h1>🎵 Music World</h1>
+<p>Welcome to your music world</p>
+<div id="tracks">Loading music...</div>
+
+<script>
+const url = "https://vwopuqarsojnsnpcvvyb.supabase.co";
+const key = "sb_publishable_00wEKZPoXrq_ETBaM6lE9g_hc2VrkSZ";
+
+async function loadMusic() {
+  const container = document.getElementById("tracks");
+
+  try {
+    const response = await fetch(
+      url + "/rest/v1/tracks?select=*&published=eq.true",
+      { headers: { apikey: key } }
+    );
+
+    if (!response.ok) throw new Error("Loading failed");
+
+    const tracks = await response.json();
+    container.innerHTML = "";
+
+    if (!tracks.length) {
+      container.textContent = "No music available.";
+      return;
+    }
+
+    tracks.forEach(track => {
+      const card = document.createElement("div");
+      card.className = "player";
+
+      if (track.cover_url) {
+        const img = document.createElement("img");
+        img.src = track.cover_url;
+        img.className = "cover";
+        card.appendChild(img);
+      }
+
+      const title = document.createElement("h2");
+      title.textContent = track.title;
+      card.appendChild(title);
+
+      const artist = document.createElement("p");
+      artist.textContent = track.artist || "Unknown Artist";
+      card.appendChild(artist);
+
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "none";
+      audio.src = track.audio_url;
+      card.appendChild(audio);
+
+      container.appendChild(card);
+    });
+  } catch (error) {
+    container.textContent = "Error loading music.";
+  }
+}
+
+loadMusic();
+</script>
 </body>
 </html>
