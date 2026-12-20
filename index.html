@@ -2,40 +2,68 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Music World</title>
-
 <style>
-body {
-  background: #121212;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 20px;
-}
-h1 { color: #1ed760; }
-#tracks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-}
-.player {
-  background: #242424;
-  padding: 20px;
-  border-radius: 20px;
-}
-.cover {
-  width: 100%;
-  max-width: 250px;
-  border-radius: 15px;
-}
-audio { width: 100%; }
+  body {
+    background: #121212;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 { color: #1ed760; }
+  .player {
+    background: #242424;
+    padding: 20px;
+    border-radius: 20px;
+  }
+  #tracks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .cover {
+    width: 100%;
+    max-width: 250px;
+    border-radius: 15px;
+  }
+  audio, iframe { width: 100%; }
+  iframe { border: 0; border-radius: 12px; }
+  a { color: #1ed760; }
 </style>
 </head>
-
 <body>
 <h1>🎵 Music World</h1>
 <p>Welcome to your music world</p>
+
+<h2>Spotify</h2>
+<p>
+  <a href="https://open.spotify.com/artist/5vwt8HHVz3V8f0t7IwF8Zw"
+     target="_blank" rel="noopener noreferrer">
+    Open artist page
+  </a>
+</p>
+
+<h3>Playlist</h3>
+<iframe
+  src="https://open.spotify.com/embed/playlist/1T6LCJDILAnERy5VRi48ia"
+  height="380"
+  title="Spotify playlist"
+  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+  loading="lazy">
+</iframe>
+
+<h3>Featured song</h3>
+<iframe
+  src="https://open.spotify.com/embed/track/6jDRxGZsWXiFeipGdCaW8c"
+  height="152"
+  title="Spotify song"
+  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+  loading="lazy">
+</iframe>
+
+<h2>Music Library</h2>
 <div id="tracks">Loading music...</div>
 
 <script>
@@ -44,13 +72,11 @@ const key = "sb_publishable_00wEKZPoXrq_ETBaM6lE9g_hc2VrkSZ";
 
 async function loadMusic() {
   const container = document.getElementById("tracks");
-
   try {
     const response = await fetch(
       url + "/rest/v1/tracks?select=*&published=eq.true",
       { headers: { apikey: key } }
     );
-
     if (!response.ok) throw new Error("Loading failed");
 
     const tracks = await response.json();
@@ -69,10 +95,11 @@ async function loadMusic() {
         const img = document.createElement("img");
         img.src = track.cover_url;
         img.className = "cover";
+        img.alt = "Album cover";
         card.appendChild(img);
       }
 
-      const title = document.createElement("h2");
+      const title = document.createElement("h3");
       title.textContent = track.title;
       card.appendChild(title);
 
@@ -80,11 +107,13 @@ async function loadMusic() {
       artist.textContent = track.artist || "Unknown Artist";
       card.appendChild(artist);
 
-      const audio = document.createElement("audio");
-      audio.controls = true;
-      audio.preload = "none";
-      audio.src = track.audio_url;
-      card.appendChild(audio);
+      if (track.audio_url) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = track.audio_url;
+        card.appendChild(audio);
+      }
 
       container.appendChild(card);
     });
