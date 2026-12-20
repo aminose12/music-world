@@ -1,3 +1,4 @@
+
 name: Build Music World APK
 
 on:
@@ -9,10 +10,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -22,7 +23,8 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Create Android app
+      - name: Create Android project
+        shell: bash
         run: |
           mkdir -p app/src/main/java/com/musicworld/app
           mkdir -p app/src/main/res/drawable
@@ -49,9 +51,11 @@ jobs:
           plugins {
               id 'com.android.application' version '8.7.3'
           }
+
           android {
               namespace 'com.musicworld.app'
               compileSdk 35
+
               defaultConfig {
                   applicationId 'com.musicworld.app'
                   minSdk 23
@@ -63,31 +67,43 @@ jobs:
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
-          &lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
-              &lt;uses-permission android:name="android.permission.INTERNET"/&gt;
-              &lt;application android:label="Music World"
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+
+              <application
+                  android:label="Music World"
                   android:icon="@drawable/icon"
-                  android:theme="@android:style/Theme.Material.NoActionBar"&gt;
-                  &lt;activity android:name=".MainActivity"
-                      android:exported="true"&gt;
-                      &lt;intent-filter&gt;
-                          &lt;action android:name="android.intent.action.MAIN"/&gt;
-                          &lt;category android:name="android.intent.category.LAUNCHER"/&gt;
-                      &lt;/intent-filter&gt;
-                  &lt;/activity&gt;
-              &lt;/application&gt;
-          &lt;/manifest&gt;
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+
+                  </activity>
+              </application>
+          </manifest>
           EOF
 
           cat > app/src/main/res/drawable/icon.xml <<'EOF'
-          &lt;vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp"
-              android:viewportWidth="108" android:viewportHeight="108"&gt;
-              &lt;path android:fillColor="#121212"
-                  android:pathData="M0,0 L108,0 L108,108 L0,108 Z"/&gt;
-              &lt;path android:fillColor="#1ED760"
-                  android:pathData="M44,28 L83,20 L83,70 C83,83 61,86 61,73 C61,65 69,61 76,63 L76,35 L51,40 L51,80 C51,94 28,96 28,83 C28,75 36,71 44,73 Z"/&gt;
-          &lt;/vector&gt;
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+
+              <path
+                  android:fillColor="#121212"
+                  android:pathData="M0,0 L108,0 L108,108 L0,108 Z"/>
+
+              <path
+                  android:fillColor="#1ED760"
+                  android:pathData="M44,28 L83,20 L83,70 C83,83 61,86 61,73 C61,65 69,61 76,63 L76,35 L51,40 L51,80 C51,94 28,96 28,83 C28,75 36,71 44,73 Z"/>
+          </vector>
           EOF
 
           cat > app/src/main/java/com/musicworld/app/MainActivity.java <<'EOF'
@@ -97,24 +113,46 @@ jobs:
           import android.os.Bundle;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.webkit.WebChromeClient;
 
           public class MainActivity extends Activity {
               private WebView web;
+
               @Override
               public void onCreate(Bundle state) {
                   super.onCreate(state);
+
                   web = new WebView(this);
+
                   web.getSettings().setJavaScriptEnabled(true);
                   web.getSettings().setDomStorageEnabled(true);
                   web.getSettings().setMediaPlaybackRequiresUserGesture(false);
+
                   web.setWebViewClient(new WebViewClient());
+                  web.setWebChromeClient(new WebChromeClient());
+
                   setContentView(web);
-                  web.loadUrl("https://aminose12.github.io/music-world/");
+
+                  if (state == null) {
+                      web.loadUrl("https://aminose12.github.io/music-world/");
+                  } else {
+                      web.restoreState(state);
+                  }
               }
+
+              @Override
+              protected void onSaveInstanceState(Bundle outState) {
+                  super.onSaveInstanceState(outState);
+                  web.saveState(outState);
+              }
+
               @Override
               public void onBackPressed() {
-                  if (web.canGoBack()) web.goBack();
-                  else super.onBackPressed();
+                  if (web != null && web.canGoBack()) {
+                      web.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
               }
           }
           EOF
@@ -127,3 +165,4 @@ jobs:
         with:
           name: Music-World-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
